@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Espantalobos y la Mariposa Azul · Un cuento de la naturaleza</title>
+<style>
+  :root{
+    --azul-cielo-1:#bfe6fb; --azul-cielo-2:#e8f7ff;
+    --azul-mariposa:#3a6fe0; --azul-mariposa-osc:#1c3f9e;
+    --verde:#5fb84a; --verde-osc:#3c8a2c; --verde-hoja:#7cc95f;
+    --amarillo:#ffcf2e; --amarillo-osc:#f0a91c;
+    --tierra:#9c6b3d; --tierra-osc:#6e4621;
+    --rosa:#ff7eb6; --naranja:#ff8c42;
+    --texto:#33373d; --crema:#fffdf5;
+    --sombra:0 12px 30px rgba(40,60,90,.18);
+    --fuente-titulo:'Chalkboard SE','Comic Sans MS','Marker Felt','Baloo 2',system-ui,sans-serif;
+    --fuente-texto:'Chalkboard SE','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--fuente-texto); color:var(--texto);
+    background:#0a2540; overflow:hidden;
+  }
+  /* ===== ESCENARIO ===== */
+  #cuento{position:fixed; inset:0; overflow:hidden}
+  .escena{
+    position:absolute; inset:0; display:none;
+    flex-direction:column; align-items:center; justify-content:center;
+    padding:clamp(12px,3vw,40px); text-align:center;
+    background:linear-gradient(180deg,var(--azul-cielo-1) 0%,var(--azul-cielo-2) 60%,#fff 100%);
+    animation:aparece .6s ease both;
+  }
+  .escena.activa{display:flex}
+  @keyframes aparece{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+  /* suelo de hierba presente en casi todas */
+  .suelo{position:absolute;left:0;right:0;bottom:0;height:22%;
+    background:linear-gradient(180deg,var(--verde-hoja),var(--verde-osc));
+    border-radius:50% 50% 0 0/14% 14% 0 0; z-index:0}
+  .escena .lienzo{position:relative;z-index:2;width:min(680px,92vw);
+    height:min(46vh,420px);display:flex;align-items:flex-end;justify-content:center}
+  .escena .lienzo svg{width:100%;height:100%;overflow:visible}
+  /* textos */
+  .titulo{font-family:var(--fuente-titulo);font-weight:800;
+    font-size:clamp(26px,5.2vw,56px);line-height:1.08;margin:.2em 0;
+    color:var(--azul-mariposa-osc);text-shadow:0 3px 0 #fff,0 5px 14px rgba(0,0,0,.12);z-index:3}
+  .lema{font-size:clamp(17px,2.7vw,26px);max-width:780px;margin:.35em auto;
+    line-height:1.5;z-index:3;background:rgba(255,255,255,.78);
+    padding:.5em 1em;border-radius:22px;box-shadow:var(--sombra)}
+  .lema b{color:var(--verde-osc)}
+  .lema .azul{color:var(--azul-mariposa)}
+  .pista{font-size:clamp(15px,2.3vw,21px);color:#5a6573;margin-top:.4em;z-index:3}
+  .pista .dedo{display:inline-block;animation:senala 1s ease-in-out infinite}
+  @keyframes senala{50%{transform:translateX(8px)}}
+  .num-escena{position:absolute;top:14px;left:18px;z-index:5;
+    background:rgba(255,255,255,.7);border-radius:999px;padding:.2em .8em;
+    font-weight:700;color:var(--azul-mariposa-osc);font-size:14px}
+  /* botones interactivos dentro de escena */
+  .btn-juego{font-family:var(--fuente-titulo);cursor:pointer;border:none;
+    background:linear-gradient(180deg,#ffd84d,var(--amarillo-osc));color:#5a3d00;
+    font-size:clamp(16px,2.4vw,22px);font-weight:800;padding:.55em 1.3em;
+    border-radius:999px;box-shadow:0 6px 0 #c98a10,var(--sombra);
+    margin-top:.5em;z-index:4;transition:transform .08s}
+  .btn-juego:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a10}
+  .marcador{font-family:var(--fuente-titulo);font-weight:800;color:var(--naranja);
+    font-size:clamp(18px,3vw,26px);z-index:4;min-height:1.2em}
+  /* ===== PORTADA ===== */
+  #escena-0{background:radial-gradient(120% 90% at 50% 10%,#d8f0ff,#bfe6fb 45%,#a6dcc4 100%)}
+  #escena-0 .titulo{font-size:clamp(32px,7vw,72px)}
+  .arcoiris-sub{font-family:var(--fuente-titulo);font-size:clamp(18px,3.2vw,30px);
+    font-weight:800;z-index:3;margin-top:-.1em;
+    background:linear-gradient(90deg,#ff5d8f,#ff9f43,#ffd32a,#26de81,#45aaf2,#a55eea);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ===== NAVEGACIÓN ===== */
+  #barra{position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,rgba(255,255,255,.92),rgba(255,255,255,0))}
+  .nav-btn{font-family:var(--fuente-titulo);cursor:pointer;border:none;
+    width:62px;height:62px;border-radius:50%;font-size:30px;color:#fff;
+    background:linear-gradient(180deg,var(--azul-mariposa),var(--azul-mariposa-osc));
+    box-shadow:0 6px 0 #163485,var(--sombra);transition:transform .08s,opacity .2s}
+  .nav-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #163485}
+  .nav-btn[disabled]{opacity:.35;pointer-events:none}
+  #siguiente{background:linear-gradient(180deg,#ff9f43,#f0782a);box-shadow:0 6px 0 #c25612,var(--sombra)}
+  #siguiente:active{box-shadow:0 2px 0 #c25612}
+  #puntos{display:flex;gap:7px;align-items:center}
+  .punto{width:13px;height:13px;border-radius:50%;background:#cdd7e3;cursor:pointer;transition:.2s}
+  .punto.on{background:var(--azul-mariposa);transform:scale(1.35)}
+  /* herramientas arriba-derecha */
+  #tools{position:fixed;top:12px;right:12px;z-index:30;display:flex;gap:8px}
+  .tool{cursor:pointer;border:none;background:rgba(255,255,255,.85);border-radius:50%;
+    width:46px;height:46px;font-size:20px;box-shadow:var(--sombra)}
+  .tool:active{transform:scale(.92)}
+  .tool.activo{background:linear-gradient(180deg,#ffe27a,#f0a91c);box-shadow:0 0 0 3px #fff,var(--sombra)}
+  .tool.leyendo{animation:latido 1s ease-in-out infinite}
+  @keyframes latido{50%{transform:scale(1.12)}}
+  /* mariposa que sigue el cursor */
+  #mariposa-libre{position:fixed;width:90px;height:90px;z-index:25;pointer-events:none;
+    left:50%;top:50%;transform:translate(-50%,-50%);display:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.2))}
+  /* aleteo */
+  .alas{transform-origin:50% 50%;animation:aletea .28s ease-in-out infinite alternate}
+  @keyframes aletea{from{transform:scaleX(1)}to{transform:scaleX(.62)}}
+  .flota{animation:flota 3.5s ease-in-out infinite}
+  @keyframes flota{50%{transform:translateY(-16px)}}
+  .balancea{transform-origin:top center;animation:balancea 3s ease-in-out infinite}
+  @keyframes balancea{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .pop-burst{position:absolute;font-family:var(--fuente-titulo);font-weight:800;
+    color:var(--naranja);font-size:34px;pointer-events:none;z-index:6;
+    animation:pop .7s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.3);opacity:1}100%{transform:scale(1) translateY(-40px);opacity:0}}
+  .semilla{position:absolute;width:10px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff3c4,#c9962e);pointer-events:none;z-index:6}
+  .sol{position:absolute;top:6%;right:9%;z-index:1;animation:gira 40s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .nube{position:absolute;z-index:1;opacity:.95;animation:cruza 30s linear infinite}
+  @keyframes cruza{from{transform:translateX(-10vw)}to{transform:translateX(80vw)}}
+  .oculto{display:none!important}
+  .copo{position:absolute;color:#fff;z-index:1;animation:cae linear infinite;opacity:.9}
+  @keyframes cae{to{transform:translateY(60vh) rotate(220deg)}}
+
+  /* ====== INSTRUCCIONES / FOTOS (escena final) ====== */
+  #escena-10{justify-content:flex-start;overflow-y:auto;background:linear-gradient(180deg,#eaf6ff,#fff)}
+  #escena-10 .panel{position:relative;z-index:3;width:min(960px,94vw);margin:54px auto 90px}
+  .tarjeta{background:#fff;border-radius:20px;box-shadow:var(--sombra);padding:18px 22px;margin:14px 0;text-align:left}
+  .tarjeta h3{font-family:var(--fuente-titulo);color:var(--azul-mariposa-osc);margin:.1em 0 .4em;font-size:clamp(20px,3vw,26px)}
+  .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .dato{background:linear-gradient(180deg,#fff,#f3f9ff);border:2px dashed #bcd6f0;border-radius:16px;padding:12px 14px;font-size:16px}
+  .dato b{color:var(--naranja)}
+  .galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .foto{display:flex;flex-direction:column}
+  .marco{position:relative;aspect-ratio:4/3;border:3px solid #cfe2f5;border-radius:14px;
+    background:repeating-linear-gradient(45deg,#f4f9ff,#f4f9ff 12px,#eaf3fc 12px,#eaf3fc 24px);
+    overflow:hidden}
+  .marco .ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;
+    align-items:center;justify-content:center;text-align:center;color:#7796b5;
+    font-size:15px;font-weight:bold;padding:12px;line-height:1.3}
+  .marco img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;
+    background:#eaf3fc;transition:transform .3s}
+  .foto:hover .marco img{transform:scale(1.05)}
+  figure.foto{margin:0}
+  .credito{font-size:12.5px;color:#7d8794;margin-top:6px;line-height:1.35}
+  .credito a{color:var(--azul-mariposa)}
+  .pasos{counter-reset:p;list-style:none;padding-left:0}
+  .pasos li{counter-increment:p;position:relative;padding:8px 8px 8px 46px;margin:8px 0;
+    background:#f3f9ff;border-radius:12px;font-size:16px}
+  .pasos li::before{content:counter(p);position:absolute;left:10px;top:8px;
+    width:28px;height:28px;background:var(--azul-mariposa);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--fuente-titulo)}
+  .btn-grande{font-family:var(--fuente-titulo);font-weight:800;cursor:pointer;border:none;
+    color:#fff;font-size:18px;padding:.7em 1.4em;border-radius:999px;margin:6px 8px 6px 0;
+    background:linear-gradient(180deg,var(--verde),var(--verde-osc));box-shadow:0 5px 0 #2e6e1f,var(--sombra)}
+  .btn-grande.naranja{background:linear-gradient(180deg,#ff9f43,#f0782a);box-shadow:0 5px 0 #c25612,var(--sombra)}
+  .btn-grande.azul{background:linear-gradient(180deg,#4a8fe0,#1c3f9e);box-shadow:0 5px 0 #163485,var(--sombra)}
+  .btn-grande.rosa{background:linear-gradient(180deg,#ff7eb6,#e04f93);box-shadow:0 5px 0 #b02e6e,var(--sombra)}
+  .btn-grande.gris{background:linear-gradient(180deg,#8a97a8,#5a6573);box-shadow:0 5px 0 #41495a,var(--sombra)}
+  .btn-grande:active{transform:translateY(3px)}
+  .print-botones{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+  .print-botones .btn-grande{margin:0;flex:1 1 auto}
+
+  /* ====================== IMPRESIÓN ====================== */
+  #imprimible{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:10mm}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+    body{background:#fff;overflow:visible;height:auto}
+    #cuento,#barra,#tools,#mariposa-libre{display:none!important}
+    #imprimible{display:block!important}
+    .lamina{page-break-after:always;break-after:page;min-height:265mm;display:flex;flex-direction:column;
+      align-items:center;justify-content:flex-start;text-align:center;position:relative;
+      border:4px solid #2c3e50;border-radius:18px;padding:12mm 10mm;overflow:hidden}
+    /* Cada botón fija data-print en el body y solo se imprime ese grupo.
+       Sin data-print (o "todo") se imprime absolutamente todo. */
+    body[data-print="cuento"] .lamina:not([data-grupo="cuento"]),
+    body[data-print="kit"]    .lamina:not([data-grupo="kit"]),
+    body[data-print="datos"]  .lamina:not([data-grupo="datos"]),
+    body[data-print="fotos"]  .lamina:not([data-grupo="fotos"]){display:none!important}
+    /* la última lámina visible no fuerza salto (evita una página en blanco) */
+    .lamina:last-child,.lamina.ultima{page-break-after:auto;break-after:auto}
+    .lamina .num{position:absolute;top:6mm;right:8mm;font-weight:800;color:#9bb0c4;font-size:13pt}
+    .lamina h2{font-family:var(--fuente-titulo);color:var(--azul-mariposa-osc);font-size:28pt;margin:2mm 0 4mm}
+    .lamina .il{width:150mm;height:118mm}
+    .lamina .il svg{width:100%;height:100%}
+    .lamina p{font-size:17pt;max-width:165mm;line-height:1.45;margin:5mm 0}
+    .lamina p b{color:var(--verde-osc)}
+    .lamina p .azul{color:var(--azul-mariposa)}
+    .recorta{border-style:dashed!important;border-color:#888!important}
+    .tijera{position:absolute;top:-3mm;left:8mm;font-size:16pt;background:#fff;padding:0 4px}
+    .cartel{font-family:var(--fuente-titulo);font-weight:800;font-size:46pt;color:var(--azul-mariposa-osc);
+      border:5px dashed #2c3e50;border-radius:16px;padding:8mm 6mm;margin:6mm 0;width:170mm}
+    /* lámina de DATOS CURIOSOS (póster) */
+    .p-datos{display:grid;grid-template-columns:1fr 1fr;gap:7mm;width:176mm;margin-top:6mm}
+    .p-datos .d{border:3px solid #bcd6f0;border-radius:8mm;padding:6mm;font-size:15pt;
+      line-height:1.4;text-align:left;background:#f6fbff}
+    .p-datos .d b{color:#ff8c42}
+    .p-cient{margin-top:8mm;font-size:15pt}
+    .p-cient i{color:var(--verde-osc)}
+    /* láminas de FOTOS REALES (4 por hoja) */
+    .p-fotos{display:grid;grid-template-columns:1fr 1fr;gap:7mm;width:178mm;margin-top:3mm}
+    .p-fotos figure{margin:0;display:flex;flex-direction:column}
+    .p-fotos img{width:100%;height:80mm;object-fit:cover;border-radius:4mm;border:2px solid #999;background:#eee}
+    .p-fotos figcaption{font-size:10.5pt;margin-top:1.5mm;line-height:1.3;text-align:center}
+    .p-fotos figcaption b{color:var(--azul-mariposa-osc)}
+    .nota-print{font-size:11pt;color:#555;margin-top:5mm;max-width:170mm}
+  }
+  /* ====== FONDOS DE ACUARELA (IA) por escena, con velo para legibilidad ====== */
+  #escena-0,#escena-1,#escena-2,#escena-3,#escena-4,#escena-5,#escena-6,#escena-7,#escena-8,#escena-9{
+    background-color:var(--azul-cielo-2);
+    background-size:cover;background-position:center;background-repeat:no-repeat}
+  #escena-0{background-image:linear-gradient(rgba(255,255,255,.30),rgba(255,255,255,.42)),url(img/escena-0.jpg)}
+  #escena-1{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,255,255,.54)),url(img/escena-1.jpg)}
+  #escena-2{background-image:linear-gradient(rgba(255,255,255,.44),rgba(255,255,255,.52)),url(img/escena-2.jpg)}
+  #escena-3{background-image:linear-gradient(rgba(255,255,255,.44),rgba(255,255,255,.52)),url(img/escena-3.jpg)}
+  #escena-4{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,255,255,.54)),url(img/escena-4.jpg)}
+  #escena-5{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,255,255,.54)),url(img/escena-5.jpg)}
+  #escena-6{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,255,255,.54)),url(img/escena-6.jpg)}
+  #escena-7{background-image:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.5)),url(img/escena-7.jpg)}
+  #escena-8{background-image:linear-gradient(rgba(255,255,255,.40),rgba(255,255,255,.48)),url(img/escena-8.jpg)}
+  #escena-9{background-image:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.5)),url(img/escena-9.jpg)}
+  /* con acuarela de fondo, el suelo de hierba dibujado sobra */
+  .escena[id^="escena-"] .suelo{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===== Biblioteca de dibujos (símbolos SVG reutilizables) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gAla" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7aa6ff"/><stop offset=".5" stop-color="#3a6fe0"/><stop offset="1" stop-color="#1c3f9e"/>
+    </linearGradient>
+    <radialGradient id="gFlor" cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#fff0a8"/><stop offset=".6" stop-color="#ffcf2e"/><stop offset="1" stop-color="#f0a91c"/>
+    </radialGradient>
+    <linearGradient id="gHoja" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ad97a"/><stop offset="1" stop-color="#3c8a2c"/>
+    </linearGradient>
+    <radialGradient id="gVaina" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#fffef0"/><stop offset=".45" stop-color="#eaf6c8"/>
+      <stop offset=".8" stop-color="#c7e89a"/><stop offset="1" stop-color="#cf9bb0"/>
+    </radialGradient>
+    <linearGradient id="gOruga" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b6e86a"/><stop offset="1" stop-color="#5fa12c"/>
+    </linearGradient>
+    <radialGradient id="gSol" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6c8"/><stop offset=".7" stop-color="#ffd83b"/><stop offset="1" stop-color="#ffbf00"/>
+    </radialGradient>
+
+    <!-- MARIPOSA (azul de Iolas) -->
+    <symbol id="sym-mariposa" viewBox="0 0 100 100">
+      <g class="alas">
+        <!-- ala superior izq -->
+        <path d="M50 50 C20 14, 2 22, 8 44 C12 60, 34 58, 50 52 Z" fill="url(#gAla)" stroke="#13306f" stroke-width="2"/>
+        <!-- ala inferior izq -->
+        <path d="M50 52 C28 60, 14 64, 16 80 C20 94, 42 80, 50 64 Z" fill="url(#gAla)" stroke="#13306f" stroke-width="2"/>
+        <!-- ala superior der -->
+        <path d="M50 50 C80 14, 98 22, 92 44 C88 60, 66 58, 50 52 Z" fill="url(#gAla)" stroke="#13306f" stroke-width="2"/>
+        <!-- ala inferior der -->
+        <path d="M50 52 C72 60, 86 64, 84 80 C80 94, 58 80, 50 64 Z" fill="url(#gAla)" stroke="#13306f" stroke-width="2"/>
+        <!-- flecos blancos -->
+        <path d="M8 44 C12 60, 34 58, 50 52" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+        <path d="M92 44 C88 60, 66 58, 50 52" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+        <!-- lúnulas naranjas -->
+        <circle cx="22" cy="74" r="2.6" fill="#ff8c42"/><circle cx="78" cy="74" r="2.6" fill="#ff8c42"/>
+        <circle cx="30" cy="44" r="2" fill="#bcd6ff"/><circle cx="70" cy="44" r="2" fill="#bcd6ff"/>
+      </g>
+      <!-- cuerpo -->
+      <ellipse cx="50" cy="56" rx="4.2" ry="16" fill="#2c3e50"/>
+      <circle cx="50" cy="40" r="5" fill="#2c3e50"/>
+      <circle cx="48" cy="39" r="1.3" fill="#fff"/><circle cx="52" cy="39" r="1.3" fill="#fff"/>
+      <path d="M50 40 Q56 24 64 22 M50 40 Q44 24 36 22" stroke="#2c3e50" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="64" cy="22" r="2.2" fill="#2c3e50"/><circle cx="36" cy="22" r="2.2" fill="#2c3e50"/>
+    </symbol>
+
+    <!-- FLOR amarilla tipo guisante -->
+    <symbol id="sym-flor" viewBox="0 0 40 40">
+      <path d="M20 6 C30 6 34 16 30 22 C26 16 14 16 10 22 C6 16 10 6 20 6 Z" fill="url(#gFlor)" stroke="#e0951a" stroke-width="1.4"/>
+      <path d="M10 22 C12 30 28 30 30 22 C26 26 14 26 10 22 Z" fill="#ffdf6b" stroke="#e0951a" stroke-width="1.2"/>
+      <circle cx="20" cy="20" r="2.4" fill="#e0951a"/>
+    </symbol>
+
+    <!-- HOJA compuesta -->
+    <symbol id="sym-hoja" viewBox="0 0 60 40">
+      <path d="M4 20 H56" stroke="#3c8a2c" stroke-width="2"/>
+      <g fill="url(#gHoja)" stroke="#2e6e1f" stroke-width="1">
+        <ellipse cx="14" cy="12" rx="7" ry="5"/><ellipse cx="28" cy="11" rx="7" ry="5"/><ellipse cx="42" cy="12" rx="7" ry="5"/>
+        <ellipse cx="14" cy="28" rx="7" ry="5"/><ellipse cx="28" cy="29" rx="7" ry="5"/><ellipse cx="42" cy="28" rx="7" ry="5"/>
+        <ellipse cx="54" cy="20" rx="6" ry="4.5"/>
+      </g>
+    </symbol>
+
+    <!-- ORUGA -->
+    <symbol id="sym-oruga" viewBox="0 0 90 40">
+      <g stroke="#3c7a1c" stroke-width="1.5">
+        <circle cx="18" cy="24" r="11" fill="url(#gOruga)"/>
+        <circle cx="32" cy="22" r="11" fill="url(#gOruga)"/>
+        <circle cx="46" cy="22" r="11" fill="url(#gOruga)"/>
+        <circle cx="60" cy="22" r="11" fill="url(#gOruga)"/>
+        <circle cx="73" cy="24" r="12" fill="url(#gOruga)"/>
+      </g>
+      <circle cx="76" cy="22" r="2.2" fill="#1c3a0c"/><circle cx="76.8" cy="21.2" r=".7" fill="#fff"/>
+      <path d="M78 27 q3 2 6 0" stroke="#1c3a0c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M70 12 q1 -6 4 -7 M76 12 q2 -6 6 -6" stroke="#3c7a1c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="74" cy="5" r="1.6" fill="#ff8c42"/><circle cx="82" cy="6" r="1.6" fill="#ff8c42"/>
+    </symbol>
+
+    <!-- HORMIGA -->
+    <symbol id="sym-hormiga" viewBox="0 0 60 40">
+      <g stroke="#2a1a0c" stroke-width="2" stroke-linecap="round">
+        <path d="M30 22 q-6 -8 -12 -10 M32 22 q-2 -10 -2 -14 M34 22 q6 -7 12 -9"/>
+        <path d="M30 22 q-7 4 -13 4 M32 24 q-2 8 -3 12 M34 22 q7 5 13 5"/>
+      </g>
+      <ellipse cx="16" cy="22" rx="8" ry="6.5" fill="#3a2410"/>
+      <ellipse cx="30" cy="22" rx="5" ry="4.5" fill="#3a2410"/>
+      <ellipse cx="44" cy="20" rx="7" ry="6" fill="#3a2410"/>
+      <circle cx="47" cy="19" r="1.4" fill="#fff"/>
+      <path d="M48 15 q4 -5 8 -6 M50 16 q4 -3 8 -2" stroke="#2a1a0c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- CRISÁLIDA -->
+    <symbol id="sym-crisalida" viewBox="0 0 40 60">
+      <path d="M20 4 v8" stroke="#6e4621" stroke-width="2"/>
+      <path d="M20 10 C8 14 8 40 20 54 C32 40 32 14 20 10 Z" fill="#9fce6a" stroke="#5f8a2c" stroke-width="2"/>
+      <path d="M14 20 q6 4 12 0 M13 30 q7 4 14 0 M14 40 q6 3 12 0" stroke="#5f8a2c" stroke-width="1.4" fill="none"/>
+      <circle cx="24" cy="18" r="1.6" fill="#ffd83b"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- =================== EL CUENTO (pantalla) =================== -->
+<div id="cuento">
+
+  <!-- 0 · PORTADA -->
+  <section class="escena activa" id="escena-0">
+    <div class="sol" aria-hidden="true"><svg width="90" height="90" viewBox="0 0 100 100"><g><circle cx="50" cy="50" r="24" fill="url(#gSol)"/><g stroke="#ffcf2e" stroke-width="5" stroke-linecap="round">
+      <path d="M50 6 V18"/><path d="M50 82 V94"/><path d="M6 50 H18"/><path d="M82 50 H94"/>
+      <path d="M18 18 L26 26"/><path d="M74 74 L82 82"/><path d="M82 18 L74 26"/><path d="M26 74 L18 82"/></g></g></svg></div>
+    <h1 class="titulo">El Espantalobos<br>y la Mariposa Azul</h1>
+    <div class="arcoiris-sub">Un cuento de la naturaleza 🌿🦋</div>
+    <div class="lienzo" id="lienzo-portada">
+      <svg viewBox="0 0 680 380" id="svg-portada"></svg>
+    </div>
+    <p class="pista">Pulsa la flecha naranja para empezar <span class="dedo">👉</span></p>
+    <div class="num-escena">Para peques de 6 años 🌿</div>
+  </section>
+
+  <!-- 1 · EL ARBUSTO DE LOS GLOBOS -->
+  <section class="escena" id="escena-1">
+    <div class="suelo"></div>
+    <h2 class="titulo">El arbusto de los globos mágicos</h2>
+    <p class="lema">Había una vez un arbusto muy especial: el <b>espantalobos</b>. En primavera se llena de <b>flores amarillas</b> 🌼 … ¡y de unos frutos que parecen <span class="azul">globos</span> de aire!</p>
+    <div class="lienzo"><svg viewBox="0 0 680 420" id="svg-arbusto"></svg></div>
+    <p class="pista"><span class="dedo">👉</span> Toca los globos verdes para hacer <b>¡POP!</b></p>
+    <div class="marcador" id="contador-pop"></div>
+    <div class="num-escena">1 / 10</div>
+  </section>
+
+  <!-- 2 · POR QUÉ SE LLAMA ASÍ -->
+  <section class="escena" id="escena-2">
+    <div class="suelo"></div>
+    <h2 class="titulo">¿Por qué se llama así? 🐺</h2>
+    <p class="lema">Hace mucho, los pastores colgaban los globos secos. Con el viento sonaban como <b>sonajeros</b>: <i>chrrr… chrrr…</i> ¡y los lobos se asustaban y se marchaban! Por eso también se llama <b>cascabelillos</b>.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-viento"></svg></div>
+    <button class="btn-juego" id="btn-viento">Soplar el viento 💨</button>
+    <div class="num-escena">2 / 10</div>
+  </section>
+
+  <!-- 3 · LLEGA LA MARIPOSA -->
+  <section class="escena" id="escena-3">
+    <div class="suelo"></div>
+    <h2 class="titulo">Llega la mariposa azul 🦋</h2>
+    <p class="lema">Un día llegó volando la <span class="azul">mariposa azul de Iolas</span>. ¡Es la mariposa azul <b>más grande de Europa</b>! Y solo le gusta UNA planta para sus bebés: ¡el espantalobos!</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-mariposa-escena"></svg></div>
+    <p class="pista">Mueve el ratón o el dedo: la mariposa te <b>seguirá</b> 🦋</p>
+    <div class="num-escena">3 / 10</div>
+  </section>
+
+  <!-- 4 · EL HUEVO -->
+  <section class="escena" id="escena-4">
+    <div class="suelo"></div>
+    <h2 class="titulo">Un huevo en el globo 🥚</h2>
+    <p class="lema">Mamá mariposa busca el mejor globo y deja un <b>huevo</b> diminuto, del tamaño de un puntito. Así su bebé tendrá <span class="azul">casa y comida</span> en el mismo sitio.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-huevo"></svg></div>
+    <button class="btn-juego" id="btn-huevo">¿Dónde está el huevo? 🔍</button>
+    <div class="num-escena">4 / 10</div>
+  </section>
+
+  <!-- 5 · LA ORUGA SECRETA -->
+  <section class="escena" id="escena-5">
+    <div class="suelo"></div>
+    <h2 class="titulo">La oruga secreta 🐛</h2>
+    <p class="lema">Del huevo nace una <b>oruga</b> chiquitina. ¿Y sabes qué hace? ¡Se mete <span class="azul">DENTRO del globo</span>! Allí vive escondida, comiendo las semillas, calentita y a salvo.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-oruga"></svg></div>
+    <p class="pista"><span class="dedo">👉</span> Toca el globo grande para mirar dentro</p>
+    <div class="num-escena">5 / 10</div>
+  </section>
+
+  <!-- 6 · LAS HORMIGAS GUARDIANAS -->
+  <section class="escena" id="escena-6">
+    <div class="suelo"></div>
+    <h2 class="titulo">Las hormigas guardianas 🐜</h2>
+    <p class="lema">La oruga tiene amigas muy fieles: las <b>hormigas</b>. Ella les regala unas <span class="azul">gotitas dulces</span>, y a cambio las hormigas la <b>protegen</b> de los enemigos. ¡Son su guardia personal!</p>
+    <div class="lienzo"><svg viewBox="0 0 680 380" id="svg-hormigas"></svg></div>
+    <button class="btn-juego" id="btn-hormigas">¡Que vengan las hormigas! 🐜</button>
+    <div class="num-escena">6 / 10</div>
+  </section>
+
+  <!-- 7 · EL SUEÑO DEL INVIERNO -->
+  <section class="escena" id="escena-7">
+    <div class="suelo" style="background:linear-gradient(180deg,#eaf3fb,#c7d8ea)"></div>
+    <h2 class="titulo">El sueño del invierno 🍂</h2>
+    <p class="lema">Cuando la oruga crece, baja al suelo y se convierte en <b>crisálida</b>. Allí duerme todo el <span class="azul">invierno</span>, tapadita entre las hojas, soñando con volar.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-invierno"></svg></div>
+    <div class="num-escena">7 / 10</div>
+  </section>
+
+  <!-- 8 · NACE LA MARIPOSA -->
+  <section class="escena" id="escena-8">
+    <div class="suelo"></div>
+    <h2 class="titulo">¡Nace la mariposa azul! 🌸</h2>
+    <p class="lema">Y cuando llega la <b>primavera</b>… ¡sorpresa! De la crisálida sale una preciosa <span class="azul">mariposa azul</span>. Estira sus alas y… ¡a volar! Buscará otro espantalobos, y el cuento <b>empieza otra vez</b>.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-nace"></svg></div>
+    <button class="btn-juego" id="btn-nace">¡Que salga la mariposa! ✨</button>
+    <div class="num-escena">8 / 10</div>
+  </section>
+
+  <!-- 9 · EL CÍRCULO DE LA VIDA -->
+  <section class="escena" id="escena-9">
+    <div class="suelo"></div>
+    <h2 class="titulo">Amigos para siempre 💚</h2>
+    <p class="lema">El espantalobos da <b>casa y comida</b> a la mariposa. Y sin el espantalobos… ¡no habría <span class="azul">mariposa azul</span>! Por eso cuidamos las plantas y los bichitos: <b>toda la naturaleza está unida</b>.</p>
+    <div class="lienzo"><svg viewBox="0 0 680 400" id="svg-ciclo"></svg></div>
+    <p class="pista">El huevo 🥚 → la oruga 🐛 → la crisálida 🛌 → la mariposa 🦋 → y otra vez…</p>
+    <div class="num-escena">9 / 10</div>
+  </section>
+
+  <!-- 10 · PARA EL MURAL: datos + fotos + cómo usarlo -->
+  <section class="escena" id="escena-10">
+    <div class="panel">
+      <h2 class="titulo" style="font-size:clamp(26px,5vw,44px)">🎨 Rincón para el mural</h2>
+
+      <div class="tarjeta">
+        <h3>¿Sabías que…? Datos para sorprender a la clase</h3>
+        <div class="datos">
+          <div class="dato">🎈 Los globos del espantalobos están <b>llenos de aire</b>. Por eso flotan un poquito y hacen <b>¡POP!</b></div>
+          <div class="dato">🦋 La mariposa de Iolas mide casi <b>5 cm</b> de ala a ala: ¡como una <b>galleta</b>!</div>
+          <div class="dato">🐛 La oruga vive <b>dentro</b> del fruto, ¡como en una casa-globo con la nevera llena de semillas!</div>
+          <div class="dato">🐜 Las hormigas son sus <b>guardaespaldas</b> a cambio de un néctar dulce. Trabajo por comida.</div>
+          <div class="dato">❄️ Pasa <b>todo el invierno</b> dormida bajo tierra y despierta en <b>primavera</b>.</div>
+          <div class="dato">🌍 Vive en sitios <b>soleados y secos</b> del Mediterráneo: ¡puede que cerca de casa!</div>
+        </div>
+        <p style="font-size:14px;color:#7d8794;margin:.6em 0 0">Nombres científicos para el cartel: planta <i>Colutea arborescens</i> · mariposa <i>Iolana iolas</i>.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>📷 Fotos reales (para imprimir o pegar en el mural)</h3>
+        <p style="margin:.2em 0 1em;font-size:15px;color:#566">Fotos reales de <b>uso libre</b> (Wikimedia Commons). <b>Con internet</b> se ven aquí mismo; pulsa <b>«descargar ↗»</b> para guardar cada una en alta calidad e imprimirla. Pon siempre el <b>crédito</b> que aparece debajo. <span id="estado-fotos" style="color:#2e8b3d;font-weight:bold">✅ 8 fotos listas</span></p>
+        <div class="galeria" id="galeria">
+
+          <figure class="foto"><div class="marco"><span class="ph">🌳<br>El arbusto</span>
+            <img loading="lazy" decoding="async" alt="Arbusto entero de Colutea arborescens" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/20140515Colutea_arborescens01.jpg/960px-20140515Colutea_arborescens01.jpg"></div>
+            <figcaption class="credito">🌳 <b>El arbusto entero</b><br>Foto: AnRo0002 · CC0 (dominio público) · <a href="https://commons.wikimedia.org/wiki/File:20140515Colutea_arborescens01.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🌼<br>Flores amarillas</span>
+            <img loading="lazy" decoding="async" alt="Flores amarillas de espantalobos en primer plano" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Colutea_arborescens_3_RF.jpg/960px-Colutea_arborescens_3_RF.jpg"></div>
+            <figcaption class="credito">🌼 <b>Flores amarillas</b><br>Foto: Robert Flogaus-Faust · CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Colutea_arborescens_3_RF.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🎈<br>Los globos hinchados</span>
+            <img loading="lazy" decoding="async" alt="Frutos inflados translúcidos rosados de espantalobos" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Colutea_arborescens_2_RF.jpg/960px-Colutea_arborescens_2_RF.jpg"></div>
+            <figcaption class="credito">🎈 <b>Los globos (frutos)</b> ⭐<br>Foto: Robert Flogaus-Faust · CC BY 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Colutea_arborescens_2_RF.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🍂<br>Los globos secos</span>
+            <img loading="lazy" decoding="async" alt="Frutos secos de espantalobos" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/20140907Colutea_arborescens2.jpg/960px-20140907Colutea_arborescens2.jpg"></div>
+            <figcaption class="credito">🍂 <b>Los globos secos</b> (los «sonajeros»)<br>Foto: AnRo0002 · CC0 (dominio público) · <a href="https://commons.wikimedia.org/wiki/File:20140907Colutea_arborescens2.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🦋<br>Mariposa azul (alas abiertas)</span>
+            <img loading="lazy" decoding="async" alt="Iolana iolas con alas abiertas, azul brillante" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/6/62/Iolana_iolas_anvers.jpg"></div>
+            <figcaption class="credito">🦋 <b>El azul brillante (anverso)</b> ⭐<br>Foto: Joan Carles Hinojosa · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Iolana_iolas_anvers.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🦋<br>Posada en su planta</span>
+            <img loading="lazy" decoding="async" alt="Iolana iolas posada con alas cerradas sobre flores" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/8/8f/Iolana_iolas_-_Iolas_Blue.jpg"></div>
+            <figcaption class="credito">🦋 <b>Alas cerradas (envés)</b><br>Foto: Zeynel Cebeci · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Iolana_iolas_-_Iolas_Blue.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🌸<br>Mariposa libando</span>
+            <img loading="lazy" decoding="async" alt="Iolana iolas alimentándose en una flor amarilla" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Iolana_iolas_eating.jpg"></div>
+            <figcaption class="credito">🌸 <b>Mariposa libando</b><br>Foto: Joan Carles Hinojosa · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Iolana_iolas_eating.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">💙<br>El azul sobre la hierba</span>
+            <img loading="lazy" decoding="async" alt="Iolana iolas azul sobre hierba verde" onerror="this.style.display='none'"
+              src="https://upload.wikimedia.org/wikipedia/commons/0/03/Iolana_iolas.jpg"></div>
+            <figcaption class="credito">💙 <b>El azul más grande de Europa</b><br>Foto: Zeynel Cebeci · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Iolana_iolas.jpg" target="_blank" rel="noopener">descargar ↗</a></figcaption></figure>
+
+          <figure class="foto"><div class="marco"><span class="ph">🐛<br>La oruga<br><small style="font-weight:normal">vive escondida dentro del globo:<br>¡casi nadie consigue fotografiarla!<br>Usa el dibujo del cuento 🎨</small></span></div>
+            <figcaption class="credito">🐛 <b>La oruga</b> · Sin foto libre (es muy difícil de ver). Mejor usa la ilustración de la escena 5.</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h3>🖨️ Cómo usarlo en clase</h3>
+        <ol class="pasos">
+          <li><b>Proyecta el cuento</b> en la pizarra digital y ve pasando escenas. Deja que los niños toquen los globos (¡les encanta el POP!).</li>
+          <li>Pulsa <b>«El cuento»</b>: las 10 escenas salen en hojas A4 a color para pegar en el mural en orden.</li>
+          <li>Pulsa <b>«Kit recortable»</b>: la <b>mariposa gigante</b>, el arbusto y los carteles con los nombres para decorar.</li>
+          <li>Añade el póster de <b>«Datos curiosos»</b> y las <b>«Fotos reales»</b> (con sus créditos): así el mural tendrá dibujos <i>y</i> fotografías de verdad.</li>
+          <li>Remate: que cada niño dibuje su propio globo y haga «POP» de papel. 🎉</li>
+        </ol>
+        <p style="margin:.2em 0 .6em;font-size:15px;color:#566">Cada botón imprime <b>solo lo suyo</b>, así eliges qué llevar al mural:</p>
+        <div class="print-botones">
+          <button class="btn-grande" onclick="imprimir('cuento')">🦋 El cuento<br><small>10 láminas en orden</small></button>
+          <button class="btn-grande naranja" onclick="imprimir('kit')">✂️ Kit recortable<br><small>mariposa, arbusto, carteles</small></button>
+          <button class="btn-grande azul" onclick="imprimir('datos')">💡 Datos curiosos<br><small>1 póster «¿Sabías que…?»</small></button>
+          <button class="btn-grande rosa" onclick="imprimir('fotos')">📷 Fotos reales<br><small>con sus créditos</small></button>
+        </div>
+        <button class="btn-grande gris" onclick="imprimir('todo')" style="width:100%">🖨️ Imprimir TODO junto</button>
+        <p style="font-size:13px;color:#7d8794;margin-top:.6em">Consejo: al imprimir, activa <b>«Gráficos de fondo»</b> para que salgan los colores. Las <b>fotos reales</b> necesitan internet para poder imprimirse.</p>
+      </div>
+    </div>
+    <div class="num-escena">10 / 10</div>
+  </section>
+</div>
+
+<!-- mariposa que sigue el cursor -->
+<svg id="mariposa-libre" viewBox="0 0 100 100"><use href="#sym-mariposa"/></svg>
+
+<!-- herramientas -->
+<div id="tools">
+  <button class="tool" id="btn-leer" title="Leer el cuento en voz alta">📖</button>
+  <button class="tool" id="btn-musica" title="Música de fondo">🎵</button>
+  <button class="tool" id="btn-sonido" title="Sonidos del cuento (pop, viento…)">🔊</button>
+  <button class="tool" id="btn-imprimir" title="Imprimir para el mural">🖨️</button>
+  <button class="tool" id="btn-pantalla" title="Pantalla completa">⛶</button>
+</div>
+
+<!-- barra de navegación -->
+<nav id="barra">
+  <button class="nav-btn" id="anterior" title="Atrás">‹</button>
+  <div id="puntos"></div>
+  <button class="nav-btn" id="siguiente" title="Siguiente">›</button>
+</nav>
+
+<!-- =================== VERSIÓN PARA IMPRIMIR =================== -->
+<div id="imprimible"></div>
+
+<script>
+"use strict";
+/* ============ utilidades de dibujo ============ */
+const NS="http://www.w3.org/2000/svg";
+function use(href,x,y,w,h,extra){return `<use href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra||""}/>`;}
+
+/* Dibuja el arbusto de espantalobos en un <svg>. Devuelve los nodos de vaina interactivos. */
+function pintaArbusto(svg,{conPop=false}={}){
+  const W=680,H=420;
+  let s=`
+    <ellipse cx="340" cy="400" rx="240" ry="26" fill="rgba(0,0,0,.08)"/>
+    <rect x="330" y="250" width="20" height="150" rx="8" fill="#8a5a2c"/>
+    <path d="M340 320 q-50 -20 -80 -60 M340 300 q50 -16 86 -54 M340 280 q-30 -30 -40 -70" stroke="#8a5a2c" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <g>
+      <ellipse cx="250" cy="180" rx="120" ry="92" fill="#6fbf4f"/>
+      <ellipse cx="430" cy="180" rx="120" ry="92" fill="#5fb240"/>
+      <ellipse cx="340" cy="130" rx="130" ry="100" fill="#7cc95f"/>
+    </g>`;
+  // hojas
+  const hojas=[[210,150],[300,110],[400,120],[470,170],[250,210],[420,220],[340,90]];
+  hojas.forEach(([x,y])=>{s+=use("#sym-hoja",x-30,y-20,60,40,'opacity=".95"');});
+  // flores
+  const flores=[[230,170],[300,140],[380,150],[440,190],[280,200],[400,200],[340,120],[470,150]];
+  flores.forEach(([x,y])=>{s+=use("#sym-flor",x-15,y-15,30,30);});
+  svg.innerHTML=s;
+  // vainas-globo (encima, interactivas)
+  const sitios=[[230,250],[300,275],[365,270],[430,255],[330,225],[470,235]];
+  const vainas=[];
+  sitios.forEach(([x,y],i)=>{
+    const g=document.createElementNS(NS,"g");
+    g.setAttribute("class","vaina");
+    g.setAttribute("transform",`translate(${x},${y})`);
+    g.style.cursor=conPop?"pointer":"default";
+    g.innerHTML=`<ellipse cx="0" cy="6" rx="34" ry="26" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="2"/>
+      <path d="M-30 2 Q0 -14 30 2" stroke="#c9d98a" stroke-width="2" fill="none"/>
+      <ellipse cx="-10" cy="-4" rx="8" ry="5" fill="#ffffff" opacity=".6"/>
+      <path d="M0 -20 q-6 -8 -2 -14" stroke="#7a9a3a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    svg.appendChild(g);
+    vainas.push(g);
+  });
+  return vainas;
+}
+
+/* ============ AUDIO (sin archivos) ============ */
+let audioOn=true, AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+function sonido(tipo){
+  if(!audioOn) return; const c=ac(); if(!c) return;
+  if(c.state==="suspended") c.resume();
+  const t=c.currentTime;
+  if(tipo==="pop"){
+    const o=c.createOscillator(),g=c.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(800,t+.06);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+.2);
+  } else if(tipo==="viento"){
+    const b=c.createBufferSource(),len=c.sampleRate*1.2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    b.buffer=buf; const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=900;
+    const g=c.createGain(); g.gain.value=.25; b.connect(f).connect(g).connect(c.destination); b.start();
+  } else if(tipo==="magia"){
+    [523,659,784,1047].forEach((fr,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=fr;
+      g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.3,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.3);
+      o.connect(g).connect(c.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});
+  } else if(tipo==="paso"){
+    const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=420;
+    g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.13);
+  }
+}
+
+/* ============ NARRACIÓN en voz alta (lee el cuento solo) ============ */
+let narrarOn=false, vozES=null;
+const NARRACION=[
+  "El espantalobos y la mariposa azul. Un cuento de la naturaleza.",
+  "El arbusto de los globos mágicos. Había una vez un arbusto muy especial: el espantalobos. En primavera se llena de flores amarillas, y de unos frutos que parecen globos de aire. ¿Te atreves a hacerlos pop?",
+  "¿Por qué se llama así? Hace mucho tiempo, los pastores colgaban los globos secos. Con el viento sonaban como sonajeros, y los lobos se asustaban y se marchaban. Por eso también lo llaman cascabelillos.",
+  "Llega la mariposa azul. Un día llegó volando la mariposa azul de Iolas. ¡Es la mariposa azul más grande de toda Europa! Y solo le gusta una planta para sus bebés: el espantalobos.",
+  "Un huevo en el globo. Mamá mariposa busca el mejor globo y deja un huevo diminuto, del tamaño de un puntito. Así su bebé tendrá casa y comida en el mismo sitio.",
+  "La oruga secreta. Del huevo nace una oruga chiquitina. ¿Y sabes qué hace? ¡Se mete dentro del globo! Allí vive escondida, comiendo las semillas, calentita y a salvo.",
+  "Las hormigas guardianas. La oruga tiene unas amigas muy fieles: las hormigas. Ella les regala unas gotitas dulces, y a cambio, las hormigas la protegen de los enemigos. ¡Son su guardia personal!",
+  "El sueño del invierno. Cuando la oruga crece, baja al suelo y se convierte en crisálida. Allí duerme todo el invierno, tapadita entre las hojas, soñando con volar.",
+  "¡Nace la mariposa azul! Y cuando llega la primavera, ¡sorpresa! De la crisálida sale una preciosa mariposa azul. Estira sus alas, y... ¡a volar! Y el cuento empieza otra vez.",
+  "Amigos para siempre. El espantalobos da casa y comida a la mariposa. Y sin el espantalobos, no habría mariposa azul. Por eso cuidamos las plantas y los bichitos: toda la naturaleza está unida.",
+  "Rincón para el mural. Aquí tienes datos curiosos, fotos reales y todo lo que puedes imprimir para vuestro mural."
+];
+function cargaVoz(){
+  if(!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices();
+  vozES = vs.find(v=>/^es(-|_)?ES/i.test(v.lang)) || vs.find(v=>/^es\b/i.test(v.lang))
+        || vs.find(v=>/spanish|español/i.test(v.name)) || null;
+}
+if('speechSynthesis' in window){ cargaVoz(); speechSynthesis.onvoiceschanged=cargaVoz; }
+let audioNarra=null;
+function pararNarracion(){
+  if(audioNarra){ try{audioNarra.pause();}catch(e){} audioNarra=null; }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  const b=document.getElementById("btn-leer"); if(b) b.classList.remove("leyendo");
+}
+function vozSistema(n){           // respaldo: voz del navegador
+  if(!('speechSynthesis' in window)) return;
+  const btn=document.getElementById("btn-leer"); btn.classList.add("leyendo");
+  const u=new SpeechSynthesisUtterance(NARRACION[n]||"");
+  u.lang="es-ES"; u.rate=.9; u.pitch=1.08;
+  if(vozES) u.voice=vozES;
+  u.onend=()=>btn.classList.remove("leyendo");
+  u.onerror=()=>btn.classList.remove("leyendo");
+  speechSynthesis.speak(u);
+}
+function narrar(n){
+  pararNarracion();
+  if(!narrarOn) return;
+  const btn=document.getElementById("btn-leer"); btn.classList.add("leyendo");
+  // 1º intenta el audio de calidad (Gemini); si falta, usa la voz del sistema
+  const a=new Audio("audio/escena-"+n+".m4a");
+  audioNarra=a;
+  a.onended=()=>btn.classList.remove("leyendo");
+  a.onerror=()=>{ audioNarra=null; vozSistema(n); };
+  a.play().catch(()=>{ audioNarra=null; vozSistema(n); });
+}
+
+/* ============ MÚSICA de fondo (caja de música, sin archivos) ============ */
+let musicaOn=false, musicaTimer=null, musicaPaso=0, musicaGain=null;
+const MELODIA=[523.25,587.33,659.25,783.99, 659.25,587.33,523.25,440, 392,440,523.25,659.25, 587.33,523.25,440,392];
+function getMusicaGain(){
+  const c=ac(); if(!c) return null;
+  if(!musicaGain){ musicaGain=c.createGain(); musicaGain.gain.value=.5; musicaGain.connect(c.destination); }
+  return musicaGain;
+}
+function notaMusica(freq,dur,vol,tipo){
+  const c=ac(), dst=getMusicaGain(); if(!c||!dst) return;
+  const t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type=tipo||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.06);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(dst); o.start(t); o.stop(t+dur+.05);
+}
+function loopMusica(){
+  if(!musicaOn) return;
+  const f=MELODIA[musicaPaso%MELODIA.length];
+  notaMusica(f,.55,.05,"triangle");                      // melodía suave
+  if(musicaPaso%4===0) notaMusica(f/2,1.9,.035,"sine");  // pad grave sostenido
+  musicaPaso++;
+  musicaTimer=setTimeout(loopMusica,520);
+}
+function paraMusica(){ musicaOn=false; clearTimeout(musicaTimer); }
+
+/* ============ POP de las vainas ============ */
+function hacerPop(g,svg,escena){
+  sonido("pop");
+  const m=g.getAttribute("transform").match(/translate\(([-\d.]+),([-\d.]+)\)/);
+  g.style.transition="transform .12s"; g.style.transformOrigin="center";
+  g.setAttribute("transform",g.getAttribute("transform")+" scale(1.35)");
+  setTimeout(()=>{ g.style.opacity="0"; },120);
+  // burbuja POP + semillas en coordenadas de pantalla
+  const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+  const px=r.left + (parseFloat(m[1])/vb.width)*r.width;
+  const py=r.top + (parseFloat(m[2])/vb.height)*r.height;
+  const b=document.createElement("div"); b.className="pop-burst"; b.textContent="¡POP!";
+  b.style.left=px+"px"; b.style.top=py+"px"; document.body.appendChild(b);
+  setTimeout(()=>b.remove(),700);
+  for(let i=0;i<7;i++){
+    const sd=document.createElement("div"); sd.className="semilla";
+    sd.style.left=px+"px"; sd.style.top=py+"px"; document.body.appendChild(sd);
+    const ang=Math.PI*(0.2+0.6*(i/6)), dist=60+i*8;
+    sd.animate([{transform:"translate(0,0)",opacity:1},
+      {transform:`translate(${Math.cos(ang)*dist*(i%2?1:-1)}px,${-Math.sin(ang)*dist+70}px)`,opacity:0}],
+      {duration:700,easing:"cubic-bezier(.3,.7,.4,1)"});
+    setTimeout(()=>sd.remove(),700);
+  }
+  // reaparece para volver a jugar
+  setTimeout(()=>{ g.style.transition="transform .3s,opacity .3s";
+    g.setAttribute("transform",`translate(${m[1]},${m[2]})`); g.style.opacity="1"; },900);
+}
+
+/* ============ construir cada escena ============ */
+let popCount=0;
+function construirEscenas(){
+  // PORTADA: arbusto + mariposa volando alrededor
+  (function(){
+    const svg=document.getElementById("svg-portada");
+    svg.innerHTML=`
+      <ellipse cx="200" cy="350" rx="150" ry="22" fill="rgba(0,0,0,.07)"/>
+      <rect x="192" y="240" width="16" height="110" rx="7" fill="#8a5a2c"/>
+      <ellipse cx="140" cy="180" rx="90" ry="70" fill="#6fbf4f"/>
+      <ellipse cx="260" cy="180" rx="90" ry="70" fill="#5fb240"/>
+      <ellipse cx="200" cy="140" rx="100" ry="78" fill="#7cc95f"/>
+      ${use("#sym-flor",120,150,30,30)}${use("#sym-flor",220,140,30,30)}${use("#sym-flor",180,190,30,30)}${use("#sym-flor",260,170,30,30)}
+      <g transform="translate(150,210)"><ellipse cx="0" cy="6" rx="30" ry="23" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="2"/><ellipse cx="-8" cy="-3" rx="7" ry="4" fill="#fff" opacity=".6"/></g>
+      <g transform="translate(250,225)"><ellipse cx="0" cy="6" rx="26" ry="20" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="2"/></g>
+      <g class="flota" style="animation-duration:4s">${use("#sym-mariposa",430,60,140,140)}</g>
+      <g class="flota" style="animation-duration:5s;animation-delay:.6s">${use("#sym-mariposa",520,200,80,80)}</g>`;
+  })();
+
+  // 1 · ARBUSTO con POP
+  (function(){
+    const svg=document.getElementById("svg-arbusto");
+    const vainas=pintaArbusto(svg,{conPop:true});
+    vainas.forEach(g=>{
+      const fn=e=>{e.preventDefault(); hacerPop(g,svg,1); popCount++;
+        document.getElementById("contador-pop").textContent= popCount? `¡POP! x${popCount} 🎉`:"";};
+      g.addEventListener("click",fn); g.addEventListener("touchstart",fn,{passive:false});
+    });
+  })();
+
+  // 2 · VIENTO / sonajeros
+  (function(){
+    const svg=document.getElementById("svg-viento");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="380" rx="220" ry="20" fill="rgba(0,0,0,.06)"/>
+      <rect x="100" y="60" width="14" height="300" rx="6" fill="#8a5a2c"/>
+      <rect x="566" y="60" width="14" height="300" rx="6" fill="#8a5a2c"/>
+      <path d="M107 80 Q340 40 573 80" stroke="#6e4621" stroke-width="6" fill="none"/>
+      <g id="sonajeros"></g>
+      <g id="lobo" transform="translate(560,250)" opacity="1" style="transition:transform 1s,opacity 1s">
+        <ellipse cx="0" cy="40" rx="46" ry="28" fill="#8a8f98"/>
+        <circle cx="38" cy="18" r="22" fill="#8a8f98"/>
+        <path d="M24 2 l8 -16 l10 14 Z M44 -2 l10 -14 l6 16 Z" fill="#7a7f88"/>
+        <circle cx="46" cy="16" r="3" fill="#2c3e50"/><circle cx="56" cy="22" r="3" fill="#1c1c1c"/>
+        <path d="M-46 40 q-16 -2 -22 8" stroke="#8a8f98" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <text x="-6" y="-30" font-size="22">💭</text>
+      </g>`;
+    const sg=svg.querySelector("#sonajeros");
+    [160,240,320,400,480].forEach((x,i)=>{
+      const g=document.createElementNS(NS,"g"); g.setAttribute("transform",`translate(${x},70)`);
+      g.setAttribute("class","sonajero balancea"); g.style.animationDelay=(i*.2)+"s";
+      g.innerHTML=`<line x1="0" y1="0" x2="0" y2="22" stroke="#6e4621" stroke-width="3"/>
+        <ellipse cx="0" cy="46" rx="26" ry="34" fill="url(#gVaina)" stroke="#b08a4a" stroke-width="2"/>
+        <path d="M-18 40 Q0 22 18 40" stroke="#c9a86a" stroke-width="1.6" fill="none"/>`;
+      sg.appendChild(g);
+    });
+  })();
+
+  // 3 · MARIPOSA grande + flores (la libre la mueve el cursor)
+  (function(){
+    const svg=document.getElementById("svg-mariposa-escena");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="370" rx="200" ry="18" fill="rgba(0,0,0,.06)"/>
+      ${use("#sym-flor",90,300,40,40)}${use("#sym-flor",560,300,40,40)}${use("#sym-flor",300,330,34,34)}
+      <g class="flota">${use("#sym-mariposa",250,90,200,200)}</g>
+      <text x="470" y="160" font-size="26" fill="#5a6573">¡La más grande<tspan x="470" dy="30">de Europa!</tspan></text>`;
+  })();
+
+  // 4 · HUEVO escondido en una vaina
+  (function(){
+    const svg=document.getElementById("svg-huevo");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="370" rx="200" ry="18" fill="rgba(0,0,0,.06)"/>
+      ${use("#sym-hoja",120,120,60,40)}${use("#sym-hoja",480,140,60,40)}
+      <g transform="translate(340,210)">
+        <ellipse cx="0" cy="0" rx="120" ry="92" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="3"/>
+        <path d="M-110 -10 Q0 -70 110 -10" stroke="#c9d98a" stroke-width="3" fill="none"/>
+        <ellipse cx="-40" cy="-30" rx="26" ry="16" fill="#fff" opacity=".55"/>
+        <g id="huevo" opacity="0" style="transition:opacity .4s">
+          <ellipse cx="40" cy="20" rx="11" ry="13" fill="#fffef2" stroke="#e6d98a" stroke-width="2"/>
+          <path d="M40 9 v22 M30 20 h20" stroke="#e6d98a" stroke-width="1"/>
+          <circle cx="40" cy="20" r="22" fill="none" stroke="#ff8c42" stroke-width="2" stroke-dasharray="4 4" opacity="0" id="anillo"/>
+        </g>
+      </g>
+      <g class="flota">${use("#sym-mariposa",430,40,120,120)}</g>`;
+  })();
+
+  // 5 · ORUGA dentro del globo
+  (function(){
+    const svg=document.getElementById("svg-oruga");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="370" rx="200" ry="18" fill="rgba(0,0,0,.06)"/>
+      ${use("#sym-hoja",110,120,60,40)}${use("#sym-hoja",490,130,60,40)}
+      <g id="globo-oruga" style="cursor:pointer">
+        <ellipse cx="340" cy="210" rx="130" ry="100" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="3"/>
+        <path d="M220 200 Q340 130 460 200" stroke="#c9d98a" stroke-width="3" fill="none"/>
+        <ellipse cx="295" cy="170" rx="28" ry="17" fill="#fff" opacity=".5"/>
+        <g id="oruga-dentro" opacity="0" style="transition:opacity .5s">
+          ${use("#sym-oruga",270,200,150,66)}
+          ${use("#sym-flor",250,230,22,22)}<circle cx="430" cy="240" r="7" fill="#c9962e"/><circle cx="410" cy="250" r="6" fill="#c9962e"/>
+        </g>
+      </g>
+      <text id="pista-oruga" x="340" y="350" text-anchor="middle" font-size="20" fill="#5a6573">toca el globo…</text>`;
+  })();
+
+  // 6 · HORMIGAS en fila
+  (function(){
+    const svg=document.getElementById("svg-hormigas");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="350" rx="220" ry="20" fill="rgba(0,0,0,.06)"/>
+      <g transform="translate(470,150)">
+        <ellipse cx="0" cy="60" rx="100" ry="76" fill="url(#gVaina)" stroke="#9fae5e" stroke-width="3"/>
+        ${use("#sym-oruga",-70,40,150,66)}
+        <text x="60" y="20" font-size="20">💧</text><text x="-70" y="10" font-size="18">💧</text>
+      </g>
+      <g id="fila-hormigas"></g>`;
+  })();
+
+  // 7 · INVIERNO crisálida
+  (function(){
+    const svg=document.getElementById("svg-invierno");
+    svg.innerHTML=`
+      <rect x="0" y="320" width="680" height="80" fill="#dfeaf5"/>
+      <path d="M0 330 Q170 300 340 330 T680 330 V400 H0 Z" fill="#eef5fc"/>
+      ${use("#sym-hoja",90,300,60,40)}${use("#sym-hoja",520,300,60,40)}${use("#sym-hoja",260,310,60,40)}
+      <path d="M360 150 v60" stroke="#6e4621" stroke-width="4"/>
+      <g class="balancea" style="transform-origin:360px 150px">${use("#sym-crisalida",330,150,60,90)}</g>
+      <text x="180" y="120" font-size="40">❄️</text><text x="470" y="160" font-size="30">❄️</text>
+      <text x="120" y="220" font-size="22" fill="#7796b5">Shhh… está durmiendo 😴</text>`;
+    // copos de nieve sobre la escena
+    const cont=document.getElementById("escena-7");
+    if(!cont.querySelector(".copo")){
+      for(let i=0;i<14;i++){const c=document.createElement("div");c.className="copo";c.textContent="❄";
+        c.style.left=(Math.random()*100)+"%";c.style.top=(-10-Math.random()*40)+"%";
+        c.style.fontSize=(10+Math.random()*16)+"px";c.style.animationDuration=(5+Math.random()*6)+"s";
+        c.style.animationDelay=(Math.random()*5)+"s";cont.appendChild(c);}
+    }
+  })();
+
+  // 8 · NACE la mariposa
+  (function(){
+    const svg=document.getElementById("svg-nace");
+    svg.innerHTML=`
+      <ellipse cx="340" cy="370" rx="200" ry="18" fill="rgba(0,0,0,.06)"/>
+      ${use("#sym-flor",90,300,40,40)}${use("#sym-flor",560,300,40,40)}${use("#sym-flor",300,330,30,30)}
+      <text x="120" y="120" font-size="34">🌸</text><text x="520" y="120" font-size="34">🌸</text>
+      <path d="M340 150 v70" stroke="#6e4621" stroke-width="4"/>
+      <g id="crisalida-nace">${use("#sym-crisalida",310,150,60,90)}</g>
+      <g id="mariposa-nace" opacity="0" style="transition:opacity .6s">${use("#sym-mariposa",250,80,180,180)}</g>`;
+  })();
+
+  // 9 · CICLO de vida en círculo
+  (function(){
+    const svg=document.getElementById("svg-ciclo");
+    const cx=340,cy=200,R=130;
+    const etapas=[{e:"🥚",t:"huevo",a:-90},{e:"🐛",t:"oruga",a:0},{e:"🛌",t:"crisálida",a:90},{e:"🦋",t:"mariposa",a:180}];
+    let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#bcd6f0" stroke-width="14" stroke-dasharray="6 10" stroke-linecap="round"/>`;
+    // flechas de giro
+    s+=`<g fill="none" stroke="#3a6fe0" stroke-width="4">`;
+    for(let a=0;a<360;a+=90){const ar=(a-45)*Math.PI/180;const x=cx+Math.cos(ar)*R,y=cy+Math.sin(ar)*R;
+      s+=`<path d="M${x-8} ${y-8} l10 8 l-10 8" transform="rotate(${a+90} ${x} ${y})"/>`;}
+    s+=`</g>`;
+    etapas.forEach(et=>{const ar=et.a*Math.PI/180;const x=cx+Math.cos(ar)*R,y=cy+Math.sin(ar)*R;
+      s+=`<circle cx="${x}" cy="${y}" r="40" fill="#fff" stroke="#3a6fe0" stroke-width="3"/>
+          <text x="${x}" y="${y+12}" font-size="38" text-anchor="middle">${et.e}</text>
+          <text x="${x}" y="${y+62}" font-size="18" text-anchor="middle" fill="#33373d" font-weight="bold">${et.t}</text>`;});
+    s+=`<g transform="translate(${cx},${cy})"><circle r="46" fill="#7cc95f"/><text y="8" font-size="30" text-anchor="middle">🌿</text>
+        <text y="34" font-size="14" text-anchor="middle" fill="#1c3f9e" font-weight="bold">espantalobos</text></g>`;
+    svg.innerHTML=s;
+  })();
+}
+
+/* ===== interacciones por botón ===== */
+function enganchaBotones(){
+  // viento
+  document.getElementById("btn-viento").addEventListener("click",()=>{
+    sonido("viento");
+    document.querySelectorAll("#svg-viento .sonajero").forEach((g,i)=>{
+      g.animate([{transform:g.getAttribute("transform")+" rotate(0deg)"},
+        {transform:g.getAttribute("transform")+" rotate(22deg)"},
+        {transform:g.getAttribute("transform")+" rotate(-22deg)"},
+        {transform:g.getAttribute("transform")+" rotate(0deg)"}],
+        {duration:900,easing:"ease-in-out"});
+    });
+    const lobo=document.getElementById("lobo");
+    lobo.style.transform="translate(720px,250px)"; lobo.style.opacity="0";
+    setTimeout(()=>{lobo.style.transition="none";lobo.style.transform="translate(560px,250px)";
+      setTimeout(()=>{lobo.style.transition="transform 1s,opacity 1s";lobo.style.opacity="1";},900);},1600);
+  });
+  // huevo
+  document.getElementById("btn-huevo").addEventListener("click",()=>{
+    sonido("magia");
+    document.getElementById("huevo").style.opacity="1";
+    const an=document.getElementById("anillo"); an.style.opacity="1";
+    an.animate([{transform:"scale(2.4)",opacity:.2},{transform:"scale(1)",opacity:1}],{duration:700});
+  });
+  // oruga
+  const globo=document.getElementById("globo-oruga");
+  if(globo){const abrir=()=>{sonido("magia");
+    document.getElementById("oruga-dentro").style.opacity="1";
+    const p=document.getElementById("pista-oruga"); if(p) p.textContent="¡Ahí está la oruga! 🐛";};
+    globo.addEventListener("click",abrir);}
+  // hormigas
+  document.getElementById("btn-hormigas").addEventListener("click",()=>{
+    const cont=document.getElementById("fila-hormigas"); cont.innerHTML="";
+    for(let i=0;i<6;i++){const g=document.createElementNS(NS,"g");
+      g.innerHTML=use("#sym-hormiga",0,0,60,40);
+      g.setAttribute("transform","translate(-80,300)");
+      cont.appendChild(g);
+      g.animate([{transform:"translate(-80px,300px)"},{transform:`translate(${330-i*44}px,${250+ (i%2)*6}px)`}],
+        {duration:1400+i*120,easing:"ease-out",fill:"forwards"});
+      setTimeout(()=>sonido("paso"),i*160);
+    }
+  });
+  // nace
+  document.getElementById("btn-nace").addEventListener("click",()=>{
+    sonido("magia");
+    const cr=document.getElementById("crisalida-nace"), ma=document.getElementById("mariposa-nace");
+    cr.animate([{opacity:1},{opacity:.2}],{duration:600,fill:"forwards"});
+    setTimeout(()=>{ma.style.opacity="1";
+      ma.animate([{transform:"translateY(0) scale(.6)"},{transform:"translateY(-30px) scale(1)"}],
+        {duration:800,easing:"ease-out",fill:"forwards"});},500);
+  });
+}
+
+/* ============ NAVEGACIÓN ============ */
+let actual=0; const escenas=[...document.querySelectorAll(".escena")]; const N=escenas.length;
+const puntos=document.getElementById("puntos");
+escenas.forEach((_,i)=>{const d=document.createElement("div");d.className="punto"+(i?"":" on");
+  d.title="Escena "+i; d.addEventListener("click",()=>ir(i)); puntos.appendChild(d);});
+const elPuntos=[...puntos.children];
+function ir(n){
+  n=Math.max(0,Math.min(N-1,n)); if(n===actual) return;
+  escenas[actual].classList.remove("activa"); elPuntos[actual].classList.remove("on");
+  actual=n;
+  escenas[actual].classList.add("activa"); elPuntos[actual].classList.add("on");
+  document.getElementById("anterior").disabled = actual===0;
+  document.getElementById("siguiente").disabled = actual===N-1;
+  // la mariposa libre solo en la escena 3
+  marLibre.style.display = (actual===3)?"block":"none";
+  if(audioOn) sonido("paso");
+  if(narrarOn) narrar(actual);
+}
+document.getElementById("anterior").addEventListener("click",()=>ir(actual-1));
+document.getElementById("siguiente").addEventListener("click",()=>ir(actual+1));
+document.getElementById("anterior").disabled=true;
+addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key===" ") ir(actual+1);
+  if(e.key==="ArrowLeft") ir(actual-1);
+  if(e.key==="Home") ir(0); if(e.key==="End") ir(N-1);
+});
+
+/* ============ mariposa que sigue el cursor ============ */
+const marLibre=document.getElementById("mariposa-libre");
+let mx=innerWidth/2,my=innerHeight/2,tx=mx,ty=my,lastX=mx;
+addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY;});
+(function loop(){
+  mx+=(tx-mx)*.06; my+=(ty-my)*.06;
+  const dir=(tx<lastX-1)?-1:1; lastX=tx;
+  marLibre.style.left=mx+"px"; marLibre.style.top=my+"px";
+  marLibre.style.transform=`translate(-50%,-50%) scaleX(${dir})`;
+  requestAnimationFrame(loop);
+})();
+
+/* ============ herramientas ============ */
+document.getElementById("btn-leer").addEventListener("click",function(){
+  if(!('speechSynthesis' in window)){ alert("Tu navegador no puede leer en voz alta. Prueba con Chrome, Edge o Safari."); return; }
+  narrarOn=!narrarOn; this.classList.toggle("activo",narrarOn);
+  if(narrarOn){ const c=ac(); if(c&&c.state==="suspended")c.resume(); narrar(actual); }
+  else { speechSynthesis.cancel(); this.classList.remove("leyendo"); }
+});
+document.getElementById("btn-musica").addEventListener("click",function(){
+  musicaOn=!musicaOn; this.classList.toggle("activo",musicaOn);
+  const c=ac(); if(c&&c.state==="suspended") c.resume();
+  if(musicaOn){ musicaPaso=0; loopMusica(); } else { paraMusica(); }
+});
+document.getElementById("btn-sonido").addEventListener("click",function(){
+  audioOn=!audioOn; this.textContent=audioOn?"🔊":"🔇"; if(audioOn) sonido("paso");
+});
+document.getElementById("btn-imprimir").addEventListener("click",()=>imprimir("cuento"));
+document.getElementById("btn-pantalla").addEventListener("click",()=>{
+  if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||(()=>{})).call(document.documentElement); }
+  else document.exitFullscreen&&document.exitFullscreen();
+});
+
+/* ============ versión imprimible (láminas + kit) ============ */
+function construyeImprimible(){
+  const cont=document.getElementById("imprimible");
+  const laminas=[
+    {n:"Portada",h:"El Espantalobos y la Mariposa Azul",svg:"svg-portada",
+      p:"Un cuento de la naturaleza."},
+    {n:"1",h:"El arbusto de los globos",svg:"svg-arbusto",
+      p:"El <b>espantalobos</b> se llena de <b>flores amarillas</b> y de frutos como <span class='azul'>globos</span> de aire que hacen ¡POP!"},
+    {n:"2",h:"¿Por qué se llama así?",svg:"svg-viento",
+      p:"Los pastores colgaban los globos secos: con el viento sonaban como <b>sonajeros</b> y espantaban a los lobos."},
+    {n:"3",h:"La mariposa azul",svg:"svg-mariposa-escena",
+      p:"La <span class='azul'>mariposa azul de Iolas</span> es la más grande de Europa y solo pone sus huevos en el espantalobos."},
+    {n:"4",h:"Un huevo en el globo",svg:"svg-huevo",
+      p:"Mamá mariposa deja un <b>huevo</b> diminuto en el globo: casa y comida en el mismo sitio."},
+    {n:"5",h:"La oruga secreta",svg:"svg-oruga",
+      p:"La <b>oruga</b> vive <span class='azul'>dentro del globo</span> comiendo las semillas, escondida y a salvo."},
+    {n:"6",h:"Las hormigas guardianas",svg:"svg-hormigas",
+      p:"La oruga regala <b>gotitas dulces</b> a las <b>hormigas</b> y ellas la protegen. ¡Amigas!"},
+    {n:"7",h:"El sueño del invierno",svg:"svg-invierno",
+      p:"La oruga se vuelve <b>crisálida</b> y duerme todo el <span class='azul'>invierno</span> bajo las hojas."},
+    {n:"8",h:"¡Nace la mariposa!",svg:"svg-nace",
+      p:"En <b>primavera</b> sale la <span class='azul'>mariposa azul</span> y vuela a buscar otro espantalobos."},
+    {n:"9",h:"Amigos para siempre",svg:"svg-ciclo",
+      p:"Sin espantalobos no hay mariposa azul. <b>Toda la naturaleza está unida.</b>"},
+  ];
+  let html="";
+  // --- GRUPO "cuento": las 10 escenas ---
+  laminas.forEach(l=>{
+    const src=document.getElementById(l.svg);
+    const vb=src.getAttribute("viewBox")||"0 0 680 420";
+    html+=`<div class="lamina" data-grupo="cuento"><div class="num">${l.n}</div>
+      <h2>${l.h}</h2>
+      <div class="il"><svg viewBox="${vb}">${src.innerHTML}</svg></div>
+      <p>${l.p}</p></div>`;
+  });
+
+  // --- GRUPO "datos": póster de datos curiosos ---
+  html+=`<div class="lamina" data-grupo="datos"><div class="num">DATOS</div>
+    <h2>¿Sabías que…?</h2>
+    <div class="p-datos">
+      <div class="d">🎈 Los globos del espantalobos están <b>llenos de aire</b>. Por eso flotan un poquito y hacen <b>¡POP!</b></div>
+      <div class="d">🦋 La mariposa de Iolas mide casi <b>5 cm</b> de ala a ala: ¡como una <b>galleta</b>!</div>
+      <div class="d">🐛 La oruga vive <b>dentro</b> del fruto, como en una casa-globo con la nevera llena de semillas.</div>
+      <div class="d">🐜 Las hormigas son sus <b>guardaespaldas</b> a cambio de un néctar dulce.</div>
+      <div class="d">❄️ Pasa <b>todo el invierno</b> dormida bajo tierra y despierta en <b>primavera</b>.</div>
+      <div class="d">🌍 Vive en sitios <b>soleados y secos</b> del Mediterráneo: ¡puede que cerca de casa!</div>
+    </div>
+    <p class="p-cient">Planta: <i>Colutea arborescens</i> &nbsp;·&nbsp; Mariposa: <i>Iolana iolas</i></p></div>`;
+
+  // --- GRUPO "fotos": fotos reales con crédito (4 por hoja) ---
+  const figs=[...document.querySelectorAll('#galeria figure.foto')].filter(f=>f.querySelector('img'));
+  const totF=Math.max(1,Math.ceil(figs.length/4));
+  for(let i=0;i<figs.length;i+=4){
+    let celdas="";
+    figs.slice(i,i+4).forEach(f=>{
+      const img=f.querySelector('img');
+      const cred=f.querySelector('.credito').cloneNode(true);
+      const a=cred.querySelector('a'); if(a) a.remove();
+      const txt=cred.innerHTML.replace(/·\s*$/,'').trim();
+      celdas+=`<figure><img src="${img.src}" alt=""><figcaption>${txt}</figcaption></figure>`;
+    });
+    html+=`<div class="lamina" data-grupo="fotos"><div class="num">FOTOS ${(i/4)+1}/${totF}</div>
+      <h2>📷 Fotos reales</h2>
+      <div class="p-fotos">${celdas}</div>
+      <p class="nota-print">Fotografías de Wikimedia Commons (uso libre, Creative Commons). Recorta cada foto y pégala en el mural <b>junto a su crédito</b>. (Necesitan internet para imprimirse.)</p></div>`;
+  }
+
+  // --- GRUPO "kit": recortables ---
+  const mar=`<svg viewBox="0 0 100 100">${document.getElementById("sym-mariposa")?'<use href="#sym-mariposa"/>':''}</svg>`;
+  html+=`<div class="lamina recorta" data-grupo="kit"><span class="tijera">✂️ recorta</span><div class="num">KIT</div>
+    <h2>Mariposa gigante</h2>
+    <div class="il" style="height:160mm">${mar}</div>
+    <p>Recorta la mariposa azul y pégala en el centro del mural.</p></div>`;
+  html+=`<div class="lamina recorta" data-grupo="kit"><span class="tijera">✂️ recorta</span><div class="num">KIT</div>
+    <h2>El arbusto</h2>
+    <div class="il" style="height:160mm"><svg viewBox="0 0 680 420">${document.getElementById("svg-arbusto").innerHTML}</svg></div>
+    <p>El espantalobos con sus globos. Recórtalo para el mural.</p></div>`;
+  html+=`<div class="lamina" data-grupo="kit"><div class="num">KIT</div><h2>Carteles para el mural</h2>
+    <div class="cartel">ESPANTALOBOS</div>
+    <div class="cartel" style="font-style:italic;font-size:30pt">Colutea arborescens</div>
+    <div class="cartel" style="color:#1c3f9e">MARIPOSA AZUL</div>
+    <div class="cartel" style="font-style:italic;font-size:30pt">Iolana iolas</div></div>`;
+  html+=`<div class="lamina" data-grupo="kit"><div class="num">KIT</div><h2>El círculo de la vida</h2>
+    <div class="il" style="height:150mm"><svg viewBox="0 0 680 400">${document.getElementById("svg-ciclo").innerHTML}</svg></div>
+    <p>🥚 huevo → 🐛 oruga → 🛌 crisálida → 🦋 mariposa → y vuelta a empezar.</p></div>`;
+  cont.innerHTML=html;
+}
+
+/* ============ impresión por secciones ============ */
+function marcaUltima(){
+  const grupo=document.body.dataset.print||"todo";
+  document.querySelectorAll("#imprimible .lamina").forEach(l=>l.classList.remove("ultima"));
+  const sel=(grupo==="todo")?"#imprimible .lamina":'#imprimible .lamina[data-grupo="'+grupo+'"]';
+  const ls=document.querySelectorAll(sel);
+  if(ls.length) ls[ls.length-1].classList.add("ultima");
+}
+function imprimir(grupo){ document.body.dataset.print=grupo||"todo"; window.print(); }
+window.imprimir=imprimir;
+addEventListener("beforeprint",()=>{ construyeImprimible(); marcaUltima(); });
+addEventListener("afterprint",()=>{ document.body.dataset.print="todo"; });
+
+/* ============ arranque ============ */
+construirEscenas();
+enganchaBotones();
+construyeImprimible();
+document.body.dataset.print="todo";
+// abrir directo en una sección para imprimir/PDF:  ...?print=cuento|kit|datos|fotos|todo
+const _qp=new URLSearchParams(location.search).get("print")
+       || (location.hash?new URLSearchParams(location.hash.replace(/^#/,"")).get("print"):null);
+if(_qp) document.body.dataset.print=_qp;
+// primer toque activa el audio (políticas del navegador)
+addEventListener("pointerdown",()=>{const c=ac(); if(c&&c.state==="suspended")c.resume();},{once:true});
+</script>
+</body>
+</html>
